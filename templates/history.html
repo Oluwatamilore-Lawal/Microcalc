@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}MicroCalc – History{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <h2 class="card-title">📋 Calculation History</h2>
+
+  {% if rows %}
+  <div style="overflow-x:auto;">
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Image</th>
+          <th>Input</th>
+          <th>Magnification</th>
+          <th>Actual Size</th>
+          <th>Notes</th>
+          <th>Timestamp</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <!-- ID -->
+          <td><span class="badge badge-purple">{{ row.id }}</span></td>
+
+          <!-- Thumbnail -->
+          <td>
+            {% if row.filename %}
+              <img
+                class="thumb"
+                src="{{ url_for('uploaded_file', filename=row.filename) }}"
+                alt="micro image"
+                title="{{ row.filename }}"
+              />
+            {% else %}
+              <div class="no-img">🔬</div>
+            {% endif %}
+          </td>
+
+          <!-- Input size -->
+          <td>
+            <span class="badge badge-pink">
+              {{ row.image_size }} {{ row.image_size_unit }}
+            </span>
+          </td>
+
+          <!-- Magnification -->
+          <td style="font-weight:700;">×{{ row.magnification }}</td>
+
+          <!-- Actual size -->
+          <td>
+            <span style="font-weight:800; color:var(--pink-deep);">
+              {{ format_value(row.actual_size) }}
+            </span>
+            <span style="font-size:0.82rem; color:var(--purple-deep); font-weight:600;">
+              {{ row.actual_size_unit }}
+            </span>
+          </td>
+
+          <!-- Notes -->
+          <td style="max-width:160px; word-break:break-word; font-size:0.82rem; color:#6a4080;">
+            {{ row.notes or '—' }}
+          </td>
+
+          <!-- Timestamp -->
+          <td style="font-size:0.78rem; white-space:nowrap; color:#8a5aaa;">
+            {{ row.timestamp }}
+          </td>
+
+          <!-- Delete -->
+          <td>
+            <form
+              method="POST"
+              action="{{ url_for('delete_record', record_id=row.id) }}"
+              onsubmit="return confirm('Delete this record?')"
+            >
+              <button type="submit" class="btn btn-danger">🗑 Delete</button>
+            </form>
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p style="margin-top:18px; font-size:0.82rem; color:#9b72b0; font-weight:600; text-align:right;">
+    {{ rows|length }} record{{ 's' if rows|length != 1 else '' }} total
+  </p>
+
+  {% else %}
+  <div class="empty-state">
+    <span class="emoji">🔬</span>
+    <p>No calculations yet — head to the calculator to get started!</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

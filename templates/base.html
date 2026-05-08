@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MicroCalc{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Base ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-light:   #ffd6e7;
+      --pink-mid:     #ffb3d1;
+      --pink-deep:    #e0529a;
+      --purple-light: #d4b8f0;
+      --purple-mid:   #b48ee0;
+      --purple-deep:  #7c4daa;
+      --glass-bg:     rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(224, 82, 154, 0.30);
+      --shadow:       0 8px 32px rgba(140, 60, 160, 0.18);
+      --radius:       20px;
+      --font-body:    'Nunito', sans-serif;
+      --font-display: 'Pacifico', cursive;
+    }
+
+    body {
+      font-family: var(--font-body);
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--pink-light) 0%, var(--purple-light) 100%);
+      background-attachment: fixed;
+      color: #3a1a4a;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Decorative Bubbles ─────────────────────────────────────────── */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(255,182,219,0.45) 0%, transparent 70%);
+      top: -120px; left: -120px;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 340px; height: 340px;
+      background: radial-gradient(circle, rgba(180,142,224,0.40) 0%, transparent 70%);
+      bottom: -100px; right: -80px;
+      animation: drift 16s ease-in-out infinite alternate-reverse;
+    }
+
+    .bubble-extra {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bubble-extra:nth-child(1) {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(255,100,180,0.20) 0%, transparent 70%);
+      top: 40%; left: 80%;
+      animation: drift 20s ease-in-out infinite alternate;
+    }
+    .bubble-extra:nth-child(2) {
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(140,80,200,0.18) 0%, transparent 70%);
+      top: 65%; left: 5%;
+      animation: drift 14s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ── Layout ─────────────────────────────────────────────────────── */
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────── */
+    .site-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .site-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      color: var(--pink-deep);
+      text-shadow: 2px 3px 8px rgba(224, 82, 154, 0.22);
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+    .site-subtitle {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--purple-deep);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+      opacity: 0.75;
+    }
+
+    /* ── Nav ────────────────────────────────────────────────────────── */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 30px;
+    }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 22px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: all 0.22s ease;
+      border: 2px solid transparent;
+    }
+    nav a.nav-primary {
+      background: linear-gradient(135deg, var(--pink-deep), var(--purple-deep));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(224,82,154,0.35);
+    }
+    nav a.nav-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(224,82,154,0.45);
+    }
+    nav a.nav-secondary {
+      background: var(--glass-bg);
+      color: var(--purple-deep);
+      border-color: var(--glass-border);
+      backdrop-filter: blur(8px);
+    }
+    nav a.nav-secondary:hover {
+      background: rgba(255,255,255,0.75);
+      transform: translateY(-2px);
+    }
+
+    /* ── Glass Card ─────────────────────────────────────────────────── */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 40px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.5s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--pink-deep);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── Form ───────────────────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 24px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full-width { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--purple-deep);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      padding: 11px 16px;
+      border: 1.5px solid rgba(180, 142, 224, 0.40);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.70);
+      font-family: var(--font-body);
+      font-size: 0.97rem;
+      color: #3a1a4a;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--pink-deep);
+      box-shadow: 0 0 0 3px rgba(224,82,154,0.16);
+    }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .file-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border: 1.5px dashed rgba(180,142,224,0.50);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.55);
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--purple-deep);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .file-label:hover { border-color: var(--pink-deep); background: rgba(255,255,255,0.80); }
+    input[type="file"] { display: none; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #9b6aaa;
+      margin-top: 2px;
+    }
+
+    /* ── Unit row ───────────────────────────────────────────────────── */
+    .input-unit-row {
+      display: flex;
+      gap: 10px;
+    }
+    .input-unit-row input { flex: 1; }
+    .input-unit-row select { width: 90px; flex-shrink: 0; }
+
+    /* ── Button ─────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 32px;
+      border: none;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink-deep) 0%, var(--purple-deep) 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(224,82,154,0.38);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(224,82,154,0.50);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff6b9d, #c44dab);
+      color: #fff;
+      font-size: 0.82rem;
+      padding: 7px 16px;
+      border-radius: 30px;
+      box-shadow: 0 3px 10px rgba(196,77,171,0.28);
+    }
+    .btn-danger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(196,77,171,0.40);
+    }
+
+    /* ── Flash messages ─────────────────────────────────────────────── */
+    .flash-list { list-style: none; margin-bottom: 20px; }
+    .flash-item {
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flash-item.error {
+      background: rgba(255, 100, 130, 0.18);
+      border: 1.5px solid rgba(255,100,130,0.40);
+      color: #c0274a;
+    }
+    .flash-item.info {
+      background: rgba(140,80,200,0.12);
+      border: 1.5px solid rgba(140,80,200,0.28);
+      color: var(--purple-deep);
+    }
+
+    /* ── Result card ────────────────────────────────────────────────── */
+    .result-card {
+      background: linear-gradient(135deg,
+        rgba(255, 214, 231, 0.80) 0%,
+        rgba(212, 184, 240, 0.80) 100%);
+      border: 2px solid rgba(224, 82, 154, 0.40);
+      animation-delay: 0.1s;
+    }
+    .result-value {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: var(--pink-deep);
+      line-height: 1;
+    }
+    .result-unit {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--purple-deep);
+      margin-left: 6px;
+    }
+    .result-meta {
+      font-size: 0.88rem;
+      color: #6a3a8a;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .result-meta span {
+      background: rgba(255,255,255,0.60);
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ── Uploaded image preview ─────────────────────────────────────── */
+    .img-preview {
+      margin-top: 20px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--glass-border);
+      box-shadow: 0 4px 20px rgba(140,60,160,0.18);
+      max-width: 100%;
+    }
+    .img-preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      background: rgba(255,255,255,0.60);
+    }
+    .img-caption {
+      padding: 8px 14px;
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: var(--purple-deep);
+      background: rgba(255,255,255,0.50);
+    }
+
+    /* ── History table ──────────────────────────────────────────────── */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .history-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--purple-deep);
+      border-bottom: 2px solid rgba(180,142,224,0.30);
+    }
+    .history-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(180,142,224,0.18);
+      vertical-align: middle;
+      color: #4a2060;
+    }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table tr:hover td { background: rgba(255,255,255,0.40); }
+
+    .thumb {
+      width: 48px; height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid var(--glass-border);
+    }
+    .no-img {
+      width: 48px; height: 48px;
+      border-radius: 8px;
+      background: rgba(180,142,224,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.80rem;
+    }
+    .badge-pink   { background: rgba(224,82,154,0.15); color: var(--pink-deep); }
+    .badge-purple { background: rgba(140,80,200,0.15); color: var(--purple-deep); }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 0;
+      color: #9b72b0;
+    }
+    .empty-state .emoji { font-size: 3rem; display: block; margin-bottom: 12px; }
+    .empty-state p { font-size: 1rem; font-weight: 600; }
+
+    /* ── Formula box ────────────────────────────────────────────────── */
+    .formula-box {
+      background: rgba(255,255,255,0.50);
+      border: 1.5px solid rgba(180,142,224,0.30);
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 0.92rem;
+      color: var(--purple-deep);
+    }
+    .formula-box .eq {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--pink-deep);
+      font-family: 'Georgia', serif;
+      font-style: italic;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #9b72b0;
+      margin-top: 40px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 24px 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full-width { grid-column: auto; }
+      .history-table { font-size: 0.80rem; }
+      .history-table th:nth-child(4),
+      .history-table td:nth-child(4) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative bubbles -->
+  <div class="bubble-extra"></div>
+  <div class="bubble-extra"></div>
+
+  <div class="page-wrapper">
+
+    <header class="site-header">
+      <h1 class="site-title">🔬 MicroCalc</h1>
+      <p class="site-subtitle">Microscope Size Calculator &nbsp;·&nbsp; CSC442</p>
+    </header>
+
+    <nav>
+      <a href="{{ url_for('index') }}"
+         class="{% if request.endpoint == 'index' %}nav-primary{% else %}nav-secondary{% endif %}">
+        🧮 Calculator
+      </a>
+      <a href="{{ url_for('history') }}"
+         class="{% if request.endpoint == 'history' %}nav-primary{% else %}nav-secondary{% endif %}">
+        📋 History
+      </a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for category, message in messages %}
+            <li class="flash-item {{ category }}">
+              {% if category == 'error' %}⚠️{% else %}ℹ️{% endif %}
+              {{ message }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer>
+      MicroCalc &copy; 2024 &nbsp;·&nbsp; CSC442 Biology/Microscopy Lab Tool
+    </footer>
+
+  </div>
+</body>
+</html>

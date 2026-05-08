@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}MicroCalc – Calculator{% endblock %}
+
+{% block content %}
+
+<!-- Formula reference -->
+<div class="formula-box">
+  <span class="eq">Actual Size = Image Size ÷ Magnification</span>
+  &nbsp;&nbsp;—&nbsp;&nbsp; result auto-converts to µm when &lt; 1 mm
+</div>
+
+<!-- Calculator card -->
+<div class="card">
+  <h2 class="card-title">📐 Enter Measurement</h2>
+
+  <form method="POST" action="{{ url_for('index') }}" enctype="multipart/form-data" novalidate>
+
+    <div class="form-grid">
+
+      <!-- Image Size -->
+      <div class="form-group">
+        <label for="image_size">Image Size</label>
+        <div class="input-unit-row">
+          <input
+            type="number"
+            id="image_size"
+            name="image_size"
+            min="0.000001"
+            step="any"
+            placeholder="e.g. 35"
+            value="{{ request.form.get('image_size', '') }}"
+            required
+          />
+          <select name="image_size_unit" id="image_size_unit">
+            <option value="mm" {% if request.form.get('image_size_unit','mm') == 'mm' %}selected{% endif %}>mm</option>
+            <option value="cm" {% if request.form.get('image_size_unit') == 'cm' %}selected{% endif %}>cm</option>
+          </select>
+        </div>
+        <p class="hint">Measured size on the slide/image</p>
+      </div>
+
+      <!-- Magnification -->
+      <div class="form-group">
+        <label for="magnification">Magnification (×)</label>
+        <input
+          type="number"
+          id="magnification"
+          name="magnification"
+          min="0.001"
+          step="any"
+          placeholder="e.g. 400"
+          value="{{ request.form.get('magnification', '') }}"
+          required
+        />
+        <p class="hint">Total objective × eyepiece magnification</p>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group full-width">
+        <label for="notes">Notes <span style="font-size:0.75rem;opacity:0.6;">(optional)</span></label>
+        <textarea
+          id="notes"
+          name="notes"
+          placeholder="e.g. Onion cell – 40× objective, 10× eyepiece"
+        >{{ request.form.get('notes', '') }}</textarea>
+      </div>
+
+      <!-- File Upload -->
+      <div class="form-group full-width">
+        <label>Microscope Image <span style="font-size:0.75rem;opacity:0.6;">(optional)</span></label>
+        <label class="file-label" for="microscope_image">
+          <span id="file-icon">📷</span>
+          <span id="file-name-display">Choose image to upload…</span>
+          <input
+            type="file"
+            id="microscope_image"
+            name="microscope_image"
+            accept=".png,.jpg,.jpeg,.gif,.bmp,.tiff,.tif"
+            onchange="updateFileName(this)"
+          />
+        </label>
+        <p class="hint">PNG, JPG, GIF, BMP, TIFF &nbsp;·&nbsp; Max 16 MB</p>
+      </div>
+
+    </div><!-- /form-grid -->
+
+    <div style="margin-top: 28px; display:flex; justify-content:center;">
+      <button type="submit" class="btn btn-primary">
+        🔬 Calculate Actual Size
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<!-- Result -->
+{% if result %}
+<div class="card result-card">
+  <h2 class="card-title">✨ Result</h2>
+
+  <div style="display:flex; align-items:baseline; gap:4px; flex-wrap:wrap;">
+    <span class="result-value">{{ result.formatted }}</span>
+    <span class="result-unit">{{ result.actual_unit }}</span>
+  </div>
+
+  <div class="result-meta" style="margin-top:14px;">
+    <span>📏 Image size: {{ result.image_size }} {{ result.unit }}</span>
+    <span>🔭 Magnification: ×{{ result.magnification }}</span>
+    {% if result.notes %}
+      <span>📝 {{ result.notes }}</span>
+    {% endif %}
+  </div>
+
+  <!-- Uploaded image preview -->
+  {% if result.filename %}
+  <div class="img-preview" style="margin-top:22px;">
+    <img
+      src="{{ url_for('uploaded_file', filename=result.filename) }}"
+      alt="Uploaded microscope image"
+    />
+    <div class="img-caption">📷 {{ result.filename.split('_', 1)[1] if '_' in result.filename else result.filename }}</div>
+  </div>
+  {% endif %}
+
+</div>
+{% endif %}
+
+<script>
+  function updateFileName(input) {
+    const display = document.getElementById('file-name-display');
+    const icon    = document.getElementById('file-icon');
+    if (input.files && input.files[0]) {
+      display.textContent = input.files[0].name;
+      icon.textContent    = '✅';
+    } else {
+      display.textContent = 'Choose image to upload…';
+      icon.textContent    = '📷';
+    }
+  }
+</script>
+
+{% endblock %}
